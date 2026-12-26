@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card h-100 border-start border-4" style="border-color: #1e3a8a !important;">
+            <div class="card-body p-4">
+                <div class="text-muted small text-uppercase fw-semibold mb-1">Total Spending</div>
+                <h3 class="fw-bold mb-0" style="color: #0f172a;">₹{{ "%.2f"|format(summary.total_spent) }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100 border-start border-4" style="border-color: #10b981 !important;">
+            <div class="card-body p-4">
+                <div class="text-muted small text-uppercase fw-semibold mb-1">This Month</div>
+                <h3 class="fw-bold mb-0" style="color: #059669;">₹{{ "%.2f"|format(summary.this_month_total) }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100 border-start border-4" style="border-color: #334155 !important;">
+            <div class="card-body p-4">
+                <div class="text-muted small text-uppercase fw-semibold mb-1">Top Category</div>
+                <h3 class="fw-bold mb-0" style="color: #0f172a;">
+                    {{ summary.top_category }}
+                    {% if summary.top_category_amount > 0 %}
+                        <span class="fs-6 fw-normal text-muted">(₹{{ "%.2f"|format(summary.top_category_amount) }})</span>
+                    {% endif %}
+                </h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="card-title fw-semibold mb-0">
+                <i class="bi bi-plus-circle text-success me-1"></i> Add New Expense
+            </h5>
+            <a href="{{ url_for('expenses') }}" class="btn btn-primary btn-sm px-3">
+                View All Expenses <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+        <form method="POST" class="row g-3 align-items-end">
+            {{ form.hidden_tag() }}
+
+            <div class="col-md-4">
+                {{ form.title.label(class="form-label") }}
+                {{ form.title(class="form-control", placeholder="e.g. Lunch") }}
+                {% for error in form.title.errors %}
+                    <div class="text-danger small">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="col-md-2">
+                {{ form.amount.label(class="form-label") }}
+                {{ form.amount(class="form-control", placeholder="250") }}
+                {% for error in form.amount.errors %}
+                    <div class="text-danger small">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="col-md-2">
+                {{ form.category.label(class="form-label") }}
+                {{ form.category(class="form-select") }}
+            </div>
+
+            <div class="col-md-2">
+                {{ form.date.label(class="form-label") }}
+                {{ form.date(class="form-control") }}
+            </div>
+
+            <div class="col-md-2">
+                {{ form.submit(class="btn btn-success w-100") }}
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if summary.total_spent > 0 %}
+<div class="row g-3 mb-4">
+    <div class="col-md-7">
+        <div class="card h-100">
+            <div class="card-body p-4">
+                <h5 class="card-title fw-semibold mb-3">
+                    <i class="bi bi-graph-up text-primary me-1"></i> Monthly Spending Trend
+                </h5>
+                <canvas id="monthlyChart" height="140"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-5">
+        <div class="card h-100">
+            <div class="card-body p-4">
+                <h5 class="card-title fw-semibold mb-3">
+                    <i class="bi bi-pie-chart text-success me-1"></i> Category Breakdown
+                </h5>
+                <canvas id="categoryChart" height="140"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if summary.total_spent > 0 %}
+<script id="monthly-data" type="application/json">{{ summary.monthly_totals | tojson }}</script>
+<script id="category-data" type="application/json">{{ summary.category_totals | tojson }}</script>
+<script>
+    const monthlyData = JSON.parse(document.getElementById("monthly-data").textContent);
+    const categoryData = JSON.parse(document.getElementById("category-data").textContent);
+
+    new Chart(document.getElementById("monthlyChart"), {
+        type: "line",
+        data: {
+            labels: Object.keys(monthlyData),
+            datasets: [{
+                label: "Spending (₹)",
+                data: Object.values(monthlyData),
+                borderColor: "#1e3a8a",
+                backgroundColor: "rgba(16, 185, 129, 0.15)",
+                pointBackgroundColor: "#10b981",
+                pointRadius: 5,
+                tension: 0.35,
+                fill: true,
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { callback: value => "₹" + value }
+                }
+            }
+        }
+    });
+
+    const categoryColors = {
+        Food: "#f59e0b",
+        Travel: "#3b82f6",
+        Bills: "#ef4444",
+        Shopping: "#a855f7",
+        Entertainment: "#10b981",
+        Other: "#64748b"
+    };
+
+    const catLabels = Object.keys(categoryData);
+    new Chart(document.getElementById("categoryChart"), {
+        type: "doughnut",
+        data: {
+            labels: catLabels,
+            datasets: [{
+                data: Object.values(categoryData),
+                backgroundColor: catLabels.map(label => categoryColors[label] || "#64748b"),
+                borderWidth: 2,
+                borderColor: "#ffffff"
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { position: "bottom" } }
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

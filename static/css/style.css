@@ -1,0 +1,95 @@
+body {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    background-color: #f4f6fb;
+    color: #0f172a;
+}
+
+.navbar-custom {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
+}
+
+.navbar-brand i {
+    color: #34d399; /* Emerald accent */
+}
+
+.card {
+    border: 0;
+    border-radius: 14px;
+    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+}
+
+.form-control,
+.form-select {
+    border-radius: 10px;
+    border-color: #e2e8f0;
+    padding: 0.55rem 0.85rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #10b981;
+    box-shadow: 0 0 0 0.2rem rgba(16, 185, 129, 0.18);
+}
+
+.btn {
+    border-radius: 10px;
+    font-weight: 500;
+}
+
+/* Primary = Deep Navy */
+.btn-primary {
+    background-color: #1e3a8a;
+    border-color: #1e3a8a;
+}
+.btn-primary:hover {
+    background-color: #172554;
+    border-color: #172554;
+}
+
+/* Success / Add = Emerald Green */
+.btn-success {
+    background-color: #10b981;
+    border-color: #10b981;
+}
+.btn-success:hover {
+    background-color: #059669;
+    border-color: #059669;
+}
+
+/* Danger / Delete = Soft Coral Red */
+.btn-outline-danger {
+    color: #ef4444;
+    border-color: #ef4444;
+}
+.btn-outline-danger:hover {
+    background-color: #ef4444;
+    border-color: #ef4444;
+}
+
+.table thead th {
+    background-color: #0f172a;
+    color: #f8fafc;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 0;
+}
+
+.table-hover tbody tr:hover {
+    background-color: #ecfdf5; /* Subtle emerald tint on hover */
+}
+
+/* Color-coded category pills */
+.badge-category {
+    font-weight: 600;
+    padding: 0.4em 0.75em;
+    border-radius: 999px;
+    font-size: 0.75rem;
+}
+.badge-food          { background: #fef3c7; color: #92400e; }
+.badge-travel        { background: #dbeafe; color: #1e40af; }
+.badge-bills         { background: #fee2e2; color: #991b1b; }
+.badge-shopping      { background: #f3e8ff; color: #6b21a8; }
+.badge-entertainment { background: #d1fae5; color: #065f46; }
+.badge-other         { background: #e2e8f0; color: #334155; }
